@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
   s.dependency 'Expo'
   s.dependency 'ExpoModulesCore'
   s.dependency 'React-Core'
-  s.dependency 'braze-react-native-sdk', '>= 24.0.0'
+  s.dependency 'braze-react-native-sdk', '>= 25.0.0'
 
   # Swift/Objective-C compatibility
   s.pod_target_xcconfig = {

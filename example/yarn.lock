@@ -1052,10 +1052,10 @@
 "@braze/expo-plugin@file:../plugin":
   version "6.0.0"
 
-"@braze/react-native-sdk@24.0.0":
-  version "24.0.0"
-  resolved "https://registry.yarnpkg.com/@braze/react-native-sdk/-/react-native-sdk-24.0.0.tgz#ed51d435f9be26e0beefa23db5ac3c6c5a0fe527"
-  integrity sha512-kHd1AtVc/dW+tdPgHM9LFsEjdlwBM8z3ojkfSJ2NvzPI1eKCBM7UbRvo5PIDCDERRW/OJUT96U58DEq8Hmt3xw==
+"@braze/react-native-sdk@25.0.0":
+  version "25.0.0"
+  resolved "https://registry.yarnpkg.com/@braze/react-native-sdk/-/react-native-sdk-25.0.0.tgz#f4b6d4686a1c1eb1201d81493b020bc9da7f0749"
+  integrity sha512-FpaVY2DbSP01HMxQE8djoFAtfiZawSe65cGu10T5v9mvAPJlzq40PX4BtM7KonON2PcNVBlLOIpyuhBcdbd8ZQ==
 
 "@csstools/color-helpers@^5.1.0":
   version "5.1.0"

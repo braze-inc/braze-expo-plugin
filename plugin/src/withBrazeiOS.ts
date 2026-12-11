@@ -20,8 +20,113 @@ const BRAZE_IOS_PUSH_STORY_FILES = [
   `${BRAZE_IOS_PUSH_STORY_TARGET}.entitlements`
 ];
 
-const BRAZE_IOS_NOTIFICATION_SERVICE_POD = 'BrazeNotificationService';
-const BRAZE_IOS_PUSH_STORY_POD = 'BrazePushStory';
+// Swift package products linked into the extension targets.
+const BRAZE_IOS_NOTIFICATION_SERVICE_PRODUCT = 'BrazeNotificationService';
+const BRAZE_IOS_PUSH_STORY_PRODUCT = 'BrazePushStory';
+
+const BRAZE_SWIFT_SDK_PACKAGE_NAME = 'braze-swift-sdk';
+const BRAZE_SWIFT_SDK_REPOSITORY_URL = 'https://github.com/braze-inc/braze-swift-sdk';
+
+/**
+ * Reads the Braze Swift SDK version that `@braze/react-native-sdk` pins in its `Package.swift`.
+ *
+ * The extensions must resolve the same minor version as the app, which gets the Braze Swift SDK
+ * through Swift Package Manager from the `braze-react-native-sdk` pod.
+ */
+export function getBrazeSwiftSdkVersion(projectRoot: string): string {
+  const packageSwiftPath = require.resolve('@braze/react-native-sdk/Package.swift', { paths: [projectRoot] });
+  const packageSwift = fs.readFileSync(packageSwiftPath, 'utf8');
+  const version = packageSwift.match(/let brazeSwiftSDKVersion = "([^"]+)"/)?.[1];
+  if (!version) {
+    throw new Error(`[@braze/expo-plugin] Could not read the Braze Swift SDK version from ${packageSwiftPath}.`);
+  }
+  return version;
+}
+
+/**
+ * Links a product of the Braze Swift SDK package into an extension target, unless it is already linked.
+ *
+ * The `xcode` package has no Swift Package Manager helpers, so the objects are written the way Xcode
+ * writes them: one `XCRemoteSwiftPackageReference` on the project (shared by both extensions), an
+ * `XCSwiftPackageProductDependency` on the target and a `PBXBuildFile` in its Frameworks phase.
+ *
+ * Also runs on an extension target created by an earlier version of this plugin, which linked the
+ * product through CocoaPods instead.
+ */
+export function addBrazeSwiftPackageProduct(
+  project: any,
+  targetName: string,
+  productName: string,
+  version: string,
+) {
+  const targetUuid = project.findTargetKey(`"${targetName}"`) ?? project.findTargetKey(targetName);
+  if (!targetUuid) {
+    return;
+  }
+  const target = project.pbxNativeTargetSection()[targetUuid];
+  target.packageProductDependencies = target.packageProductDependencies || [];
+  if (target.packageProductDependencies.some((dependency: { comment?: string }) => dependency.comment === productName)) {
+    return;
+  }
+
+  const objects = project.hash.project.objects;
+  objects['XCRemoteSwiftPackageReference'] = objects['XCRemoteSwiftPackageReference'] || {};
+  objects['XCSwiftPackageProductDependency'] = objects['XCSwiftPackageProductDependency'] || {};
+
+  const packageComment = `XCRemoteSwiftPackageReference "${BRAZE_SWIFT_SDK_PACKAGE_NAME}"`;
+  const packageReferences = objects['XCRemoteSwiftPackageReference'];
+  let packageUuid = Object.keys(packageReferences).find((uuid) =>
+    !uuid.endsWith('_comment')
+      && packageReferences[uuid].repositoryURL === `"${BRAZE_SWIFT_SDK_REPOSITORY_URL}"`
+  );
+  if (!packageUuid) {
+    packageUuid = project.generateUuid() as string;
+    packageReferences[packageUuid] = {
+      isa: 'XCRemoteSwiftPackageReference',
+      repositoryURL: `"${BRAZE_SWIFT_SDK_REPOSITORY_URL}"`,
+      requirement: {
+        kind: 'upToNextMinorVersion',
+        minimumVersion: version,
+      },
+    };
+    packageReferences[`${packageUuid}_comment`] = packageComment;
+
+    const pbxProject = project.getFirstProject().firstProject;
+    pbxProject.packageReferences = pbxProject.packageReferences || [];
+    pbxProject.packageReferences.push({ value: packageUuid, comment: packageComment });
+  }
+
+  const productUuid = project.generateUuid();
+  objects['XCSwiftPackageProductDependency'][productUuid] = {
+    isa: 'XCSwiftPackageProductDependency',
+    package: packageUuid,
+    package_comment: packageComment,
+    productName,
+  };
+  objects['XCSwiftPackageProductDependency'][`${productUuid}_comment`] = productName;
+
+  target.packageProductDependencies.push({ value: productUuid, comment: productName });
+
+  const buildFileUuid = project.generateUuid();
+  const buildFileComment = `${productName} in Frameworks`;
+  objects['PBXBuildFile'][buildFileUuid] = {
+    isa: 'PBXBuildFile',
+    productRef: productUuid,
+    productRef_comment: productName,
+  };
+  objects['PBXBuildFile'][`${buildFileUuid}_comment`] = buildFileComment;
+  const frameworksBuildPhase = project.pbxFrameworksBuildPhaseObj(targetUuid);
+  frameworksBuildPhase.files.push({ value: buildFileUuid, comment: buildFileComment });
+}
+
+/**
+ * Removes the extension target that earlier versions of this plugin appended to the Podfile, which
+ * linked the extension against the CocoaPods release of the Braze Swift SDK.
+ */
+export function removeLegacyExtensionPodTarget(podfile: string, targetName: string): string {
+  const legacyTarget = new RegExp(`\\n[ \\t]*target '${targetName}' do\\n[\\s\\S]*?\\n[ \\t]*end\\n[ \\t]*`);
+  return podfile.replace(legacyTarget, '\n');
+}
 
 /**
  * True when any Braze iOS push integration is enabled. Used to add the
@@ -96,9 +201,6 @@ export const withBrazeInfoPlist: ConfigPlugin<ConfigProps> = (config, props) => 
       config.modResults.Braze.BrazePushStoryAppGroup = props.iosPushStoryAppGroup;
     }
 
-    if (props.iosUseUUIDAsDeviceId != null) {
-      config.modResults.Braze.UseUUIDAsDeviceId = props.iosUseUUIDAsDeviceId;
-    }
     if (props.iosForwardUniversalLinks != null) {
       config.modResults.Braze.ForwardUniversalLinks = props.iosForwardUniversalLinks;
     }
@@ -142,6 +244,7 @@ export const withBrazeXcodeProject: ConfigPlugin<ConfigProps> = (config, props) 
 
       const groups = objects['PBXGroup'];
       const xcconfigs = objects['XCBuildConfiguration'];
+      const brazeSwiftSdkVersion = getBrazeSwiftSdkVersion(config.modRequest.projectRoot);
 
       // Retrieve Swift version and code signing settings from main target to apply to dependency targets.
       let swiftVersion;
@@ -280,11 +383,41 @@ export const withBrazeXcodeProject: ConfigPlugin<ConfigProps> = (config, props) 
           pushStoriesTarget.uuid
         );
       }
+
+      if (props.enableBrazeIosRichPush === true) {
+        addBrazeSwiftPackageProduct(
+          config.modResults,
+          BRAZE_IOS_RICH_PUSH_TARGET,
+          BRAZE_IOS_NOTIFICATION_SERVICE_PRODUCT,
+          brazeSwiftSdkVersion,
+        );
+      }
+
+      if (props.enableBrazeIosPushStories === true && props.iosPushStoryAppGroup != null) {
+        addBrazeSwiftPackageProduct(
+          config.modResults,
+          BRAZE_IOS_PUSH_STORY_TARGET,
+          BRAZE_IOS_PUSH_STORY_PRODUCT,
+          brazeSwiftSdkVersion,
+        );
+      }
     }
 
     return config;
   });
 };
+
+function removeLegacyPodTarget(projectRoot: string, targetName: string) {
+  const podfilePath = `${projectRoot}/ios/Podfile`;
+  if (!fs.existsSync(podfilePath)) {
+    return;
+  }
+  const podfile = fs.readFileSync(podfilePath, 'utf8');
+  const updatedPodfile = removeLegacyExtensionPodTarget(podfile, targetName);
+  if (updatedPodfile !== podfile) {
+    fs.writeFileSync(podfilePath, updatedPodfile);
+  }
+}
 
 // Direct modifications to the project files.
 // Used for any operations that can't be contained within direct manipulation of the Xcode project or properties.
@@ -294,7 +427,6 @@ export const withBrazeDangerousMod: ConfigPlugin<ConfigProps> = (config, props) 
     (config) => {
       const projectRoot = config.modRequest.projectRoot;
 
-      // Modify the Podfile for rich push.
       if (props.enableBrazeIosRichPush === true) {
         // Copy Rich Push files to project path.
         const absoluteSource = require.resolve('@braze/expo-plugin/ios/ExpoAdapterBraze/RichPush/NotificationService.swift');
@@ -307,23 +439,11 @@ export const withBrazeDangerousMod: ConfigPlugin<ConfigProps> = (config, props) 
           fs.copyFileSync(`${sourcePath}/${file}`, `${destinationPath}/${file}`);
         }
 
-        // Modify Podfile to include `BrazeNotificationService`.
-        const podfilePath = `${projectRoot}/ios/Podfile`;
-        const podfile = fs.readFileSync(podfilePath);
-        if (!podfile.includes(BRAZE_IOS_NOTIFICATION_SERVICE_POD)) {
-          const notificationServiceTarget =
-          `
-            target '${BRAZE_IOS_RICH_PUSH_TARGET}' do
-              use_frameworks! :linkage => podfile_properties['ios.useFrameworks'].to_sym if podfile_properties['ios.useFrameworks']
-              use_frameworks! :linkage => ENV['USE_FRAMEWORKS'].to_sym if ENV['USE_FRAMEWORKS']
-              pod '${BRAZE_IOS_NOTIFICATION_SERVICE_POD}'
-            end
-          `
-          fs.appendFileSync(podfilePath, notificationServiceTarget);
-        }
+        // The extension gets `BrazeNotificationService` through Swift Package Manager (see
+        // `withBrazeXcodeProject`): drop the Podfile target that earlier versions added.
+        removeLegacyPodTarget(projectRoot, BRAZE_IOS_RICH_PUSH_TARGET);
       }
 
-      // Modify the Podfile for Push Stories.
       if (props.enableBrazeIosPushStories === true) {
         // Copy Push Stories files to project path.
         const absoluteSource = require.resolve('@braze/expo-plugin/ios/ExpoAdapterBraze/PushStories/NotificationViewController.swift');
@@ -336,20 +456,9 @@ export const withBrazeDangerousMod: ConfigPlugin<ConfigProps> = (config, props) 
           fs.copyFileSync(`${sourcePath}/${file}`, `${destinationPath}/${file}`);
         }
 
-        // Modify Podfile to include `BrazePushStory`.
-        const podfilePath = `${projectRoot}/ios/Podfile`;
-        const podfile = fs.readFileSync(podfilePath);
-        if (!podfile.includes(BRAZE_IOS_PUSH_STORY_POD)) {
-          const notificationServiceTarget =
-          `
-            target '${BRAZE_IOS_PUSH_STORY_TARGET}' do
-              use_frameworks! :linkage => podfile_properties['ios.useFrameworks'].to_sym if podfile_properties['ios.useFrameworks']
-              use_frameworks! :linkage => ENV['USE_FRAMEWORKS'].to_sym if ENV['USE_FRAMEWORKS']
-              pod '${BRAZE_IOS_PUSH_STORY_POD}'
-            end
-          `
-          fs.appendFileSync(podfilePath, notificationServiceTarget);
-        }
+        // The extension gets `BrazePushStory` through Swift Package Manager (see
+        // `withBrazeXcodeProject`): drop the Podfile target that earlier versions added.
+        removeLegacyPodTarget(projectRoot, BRAZE_IOS_PUSH_STORY_TARGET);
       }
 
       return config;
