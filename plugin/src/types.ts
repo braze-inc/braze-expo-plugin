@@ -57,7 +57,6 @@ export type ConfigProps = {
    * Only used when `androidFirebaseMessagingFallbackServiceEnabled` is `true`.
    */
   androidFirebaseMessagingFallbackServiceClasspath?: string;
-  iosUseUUIDAsDeviceId?: boolean;
   iosForwardUniversalLinks?: boolean;
 };
 

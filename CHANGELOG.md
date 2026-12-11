@@ -1,3 +1,15 @@
+## 7.0.0
+
+##### Breaking
+- Requires Braze React Native SDK [25.0.0](https://github.com/braze-inc/braze-react-native-sdk/releases/tag/25.0.0) or newer, which imports the Braze Swift SDK 20 through Swift Package Manager.
+- Removes the `iosUseUUIDAsDeviceId` configuration. Braze Swift SDK 20 removed `Braze.Configuration.useUUIDAsDeviceId` and always uses a randomly generated UUID as the device ID.
+- The `BrazeExpoRichPush` and `BrazeExpoPushStories` extension targets now get `BrazeNotificationService` and `BrazePushStory` from the `braze-swift-sdk` Swift package instead of CocoaPods, since Braze Swift SDK 20 is no longer published to CocoaPods.
+  - The package uses the Braze Swift SDK version pinned by `@braze/react-native-sdk`, up to the next minor version, so the extensions and the app resolve the same version.
+  - The extension targets that earlier versions added to the `Podfile` are removed. Run `npx expo prebuild --clean` after upgrading.
+
+##### Fixed
+- Fixes an iOS build failure (`value of type 'Braze.Configuration' has no member 'useUUIDAsDeviceId'`) with Braze React Native SDK 25.0.0.
+
 ## 6.0.0
 
 ##### Breaking

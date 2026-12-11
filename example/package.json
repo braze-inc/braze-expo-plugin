@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@braze/expo-plugin": "file:../plugin",
-    "@braze/react-native-sdk": "24.0.0",
+    "@braze/react-native-sdk": "25.0.0",
     "@expo/metro-runtime": "~58.0.15",
     "@expo/vector-icons": "^15.0.2",
     "@react-navigation/bottom-tabs": "^7.4.7",
