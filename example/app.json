@@ -34,7 +34,6 @@
       ],
       "package": "com.braze.expoexample",
       "googleServicesFile": "./assets/google-services.json",
-      "kotlinVersion": "1.8.10",
       "useNextNotificationsApi": true
     },
     "web": {
@@ -61,7 +60,6 @@
           "androidHandlePushDeepLinksAutomatically": true,
           "androidNotificationAccentColor": "#ff112233",
           "androidPushNotificationHtmlRenderingEnabled": true,
-          "iosUseUUIDAsDeviceId": true,
           "iosForwardUniversalLinks": false
         }
       ],
@@ -75,7 +73,15 @@
       "expo-font",
       "expo-splash-screen",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "2.3.20"
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {

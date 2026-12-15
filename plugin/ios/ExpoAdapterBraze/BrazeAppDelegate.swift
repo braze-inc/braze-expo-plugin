@@ -106,10 +106,6 @@ public class BrazeAppDelegate: ExpoAppDelegateSubscriber {
       configuration.push.appGroup = pushStoryAppGroup
     }
 
-    if let useUUIDAsDeviceId = plistConfig["UseUUIDAsDeviceId"] as? Bool {
-      configuration.useUUIDAsDeviceId = useUUIDAsDeviceId
-    }
-
     if let forwardUniversalLinks = plistConfig["ForwardUniversalLinks"] as? Bool {
       configuration.forwardUniversalLinks = forwardUniversalLinks
     }

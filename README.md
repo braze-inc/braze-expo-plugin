@@ -50,6 +50,17 @@ Braze.changeUser("Jane Doe")
 
 See [the Braze Developer Guide](https://www.braze.com/docs/developer_guide/sdk_integration/?sdktab=react%20native) for advanced integration options.
 
+## iOS Push Extensions
+
+Set `enableBrazeIosRichPush` to add a Notification Service Extension for rich push. Set `enableBrazeIosPushStories` and `iosPushStoryAppGroup` to add a Notification Content Extension for push stories.
+
+During prebuild the plugin creates the extension targets and links the Braze Swift SDK products they need from the [Braze Swift SDK](https://github.com/braze-inc/braze-swift-sdk) Swift package. It does not add pods to the Podfile.
+
+- The package version range matches the Braze Swift SDK version used by the installed Braze React Native SDK, up to the next minor version.
+- Xcode resolves the package during the build, so the first build needs network access.
+- Running prebuild again does not add the package a second time.
+- Extension pods added to the Podfile by earlier plugin versions are removed.
+
 ## Version Support
 
 > [!NOTE]
@@ -57,6 +68,7 @@ See [the Braze Developer Guide](https://www.braze.com/docs/developer_guide/sdk_i
 
 | Braze Expo Plugin | Braze React Native SDK |
 | ----------------- | ---------------------- |
+| >=7.0.0           | >= 25.0.0              |
 | >=6.0.0           | >= 24.0.0              |
 | >=5.0.0           | >= 19.2.0              |
 | >=4.0.0           | >= 19.1.0              |

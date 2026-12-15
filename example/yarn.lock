@@ -1050,12 +1050,12 @@
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
 "@braze/expo-plugin@file:../plugin":
-  version "6.0.0"
+  version "7.0.0"
 
-"@braze/react-native-sdk@24.0.0":
-  version "24.0.0"
-  resolved "https://registry.yarnpkg.com/@braze/react-native-sdk/-/react-native-sdk-24.0.0.tgz#ed51d435f9be26e0beefa23db5ac3c6c5a0fe527"
-  integrity sha512-kHd1AtVc/dW+tdPgHM9LFsEjdlwBM8z3ojkfSJ2NvzPI1eKCBM7UbRvo5PIDCDERRW/OJUT96U58DEq8Hmt3xw==
+"@braze/react-native-sdk@25.0.0":
+  version "25.0.0"
+  resolved "https://registry.yarnpkg.com/@braze/react-native-sdk/-/react-native-sdk-25.0.0.tgz#f4b6d4686a1c1eb1201d81493b020bc9da7f0749"
+  integrity sha512-FpaVY2DbSP01HMxQE8djoFAtfiZawSe65cGu10T5v9mvAPJlzq40PX4BtM7KonON2PcNVBlLOIpyuhBcdbd8ZQ==
 
 "@csstools/color-helpers@^5.1.0":
   version "5.1.0"
@@ -1521,6 +1521,11 @@
   version "58.0.2"
   resolved "https://registry.yarnpkg.com/@expo/schema-utils/-/schema-utils-58.0.2.tgz#a061fbf4faf2c9f3e4eb49bf775ee43faf596978"
   integrity sha512-w28y8SG+5ZTdDdmH2ZnCQk9wHVwGzI9NqX5V4urJUFEnxbm7I129fJRkb8RIAJmMA1WKU5h3ONmranV473uaXQ==
+
+"@expo/schema-utils@^58.0.3":
+  version "58.0.3"
+  resolved "https://registry.yarnpkg.com/@expo/schema-utils/-/schema-utils-58.0.3.tgz#d2f7c81e617424dffea872062c6f660ae4982f1f"
+  integrity sha512-DwoMEpT3H+r1lU+YUEP10UcUW7sDKmfvgE7oA+zQeuGyi0XxDSDgRZUUZ5nOGp+lymmTicoIUKkoN7rByuI04g==
 
 "@expo/sdk-runtime-versions@^1.0.1":
   version "1.0.1"
@@ -3860,6 +3865,15 @@ expo-asset@~58.0.18:
   dependencies:
     "@expo/image-utils" "^0.12.5"
     expo-constants "~58.0.13"
+
+expo-build-properties@~58.0.12:
+  version "58.0.12"
+  resolved "https://registry.yarnpkg.com/expo-build-properties/-/expo-build-properties-58.0.12.tgz#f22c76da740fb2246c0272d9d90f2787c885ea16"
+  integrity sha512-Wrs1X1iz0kigrBBDs3qILxvXmANccvbsjpR937KqX0Qq7ON6ISk2uJyfz7Tb7/GFhDuJ6MAfW0jR+oryYdOhcg==
+  dependencies:
+    "@expo/schema-utils" "^58.0.3"
+    resolve-from "^5.0.0"
+    semver "^7.7.4"
 
 expo-constants@~58.0.13:
   version "58.0.13"
