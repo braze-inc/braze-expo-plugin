@@ -29,6 +29,7 @@ export type ConfigProps = {
    * Value for the main target `aps-environment` entitlement when Braze iOS push
    * features are enabled. Set `production` for release-style builds if needed; does
    * not override an existing `ios.entitlements` / `aps-environment` from app config.
+   * Defaults to `development`.
    */
   iosPushEntitlementsMode?: "development" | "production";
   iosPushStoryAppGroup?: string;
@@ -57,7 +58,6 @@ export type ConfigProps = {
    * Only used when `androidFirebaseMessagingFallbackServiceEnabled` is `true`.
    */
   androidFirebaseMessagingFallbackServiceClasspath?: string;
-  iosUseUUIDAsDeviceId?: boolean;
   iosForwardUniversalLinks?: boolean;
 };
 

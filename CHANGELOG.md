@@ -1,3 +1,25 @@
+## 7.0.0
+
+##### Breaking
+- Requires Braze React Native SDK [25.0.0](https://github.com/braze-inc/braze-react-native-sdk/releases/tag/25.0.0) or newer, which imports Braze Swift SDK 20.0.0 through Swift Package Manager.
+- Removes the `iosUseUUIDAsDeviceId` configuration.
+  - Braze Swift SDK 20.0.0 removed `Braze.Configuration.useUUIDAsDeviceId` and always uses a randomly generated UUID as the device ID.
+- The `BrazeExpoRichPush` and `BrazeExpoPushStories` extension targets now link `BrazeNotificationService` and `BrazePushStory` from the `braze-swift-sdk` Swift package instead of CocoaPods.
+  - The package uses the Braze Swift SDK version pinned by `@braze/react-native-sdk`, up to the next minor version, so the extensions and the app resolve the same version.
+  - The plugin no longer adds extension pods to the Podfile, and removes the extension targets that earlier versions added.
+  - Run `npx expo prebuild --clean` after upgrading.
+- Requires apps to compile with Kotlin 2.3 or newer on Android.
+  - Braze React Native SDK 25.0.0 uses Braze Android SDK 45, which is built with Kotlin 2.4.
+
+##### Added
+- Adds a `Package.swift` so the Braze adapter module builds in apps that use Expo's experimental Swift Package Manager autolinking.
+  - This works with the Expo setups that support Swift Package Manager today. Expo's support is still a preview and may change.
+  - The manifest uses the Braze Swift SDK version pinned by Braze React Native SDK 25.0.0, up to the next minor version.
+
+##### Changed
+- Updates the sample app to use Braze React Native SDK [`25.0.0`](https://github.com/braze-inc/braze-react-native-sdk/releases/tag/25.0.0).
+- Sets the Kotlin version of the sample app to 2.3.20 with `expo-build-properties`.
+
 ## 6.0.0
 
 ##### Breaking
